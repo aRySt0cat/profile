@@ -7,19 +7,18 @@ const sections = [
   { id: "profile", label: "Profile" },
   { id: "activities", label: "Activities" },
   { id: "education", label: "Education" },
+  { id: "preferences", label: "Preferences" },
 ];
 
 const copy = {
   ja: {
     top: "ページ上部へ",
-    profile: "プロフィールへ戻る",
     nav: "メインナビゲーション",
     language: "表示言語を選択",
     status: "日本語で表示中",
   },
   en: {
     top: "Back to the top of the page",
-    profile: "Back to the profile",
     nav: "Main navigation",
     language: "Select display language",
     status: "Showing the English version",
@@ -55,17 +54,12 @@ function useIndicator(
 export function SiteHeader({
   language,
   onLanguage,
-  home,
 }: {
   language: Language;
   onLanguage: (language: Language) => void;
-  /** On pages other than the profile, where section links should lead. */
-  home?: string;
 }) {
   const text = copy[language];
-  const [active, setActive] = useState<string | null>(
-    home ? null : "profile",
-  );
+  const [active, setActive] = useState<string | null>("profile");
   const nav = useRef<HTMLElement>(null);
   const switcher = useRef<HTMLDivElement>(null);
   const navIndicator = useIndicator(nav, '[aria-current="location"]', active);
@@ -96,8 +90,8 @@ export function SiteHeader({
       <div className="wrap site-header-inner">
         <a
           className="site-mark"
-          href={`${home ?? ""}#profile`}
-          aria-label={home ? text.profile : text.top}
+          href="#profile"
+          aria-label={text.top}
         >
           <span className="site-mark-full">Ryuta Shimogauchi</span>
           <span className="site-mark-short" aria-hidden="true">
@@ -108,7 +102,7 @@ export function SiteHeader({
           {sections.map((section) => (
             <a
               key={section.id}
-              href={`${home ?? ""}#${section.id}`}
+              href={`#${section.id}`}
               aria-current={active === section.id ? "location" : undefined}
               className={section.id === "profile" ? "nav-profile" : undefined}
             >

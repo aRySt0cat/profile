@@ -9,12 +9,11 @@ import {
   formatDate,
   localized,
   primaryLink,
-  talkPath,
 } from "../app/lib/activity.ts";
 import { activities } from "../src/data/activities.ts";
 
 test("every filter keeps each activity exactly once", () => {
-  const grouped = ["book", "paper", "talk"].map((filter) =>
+  const grouped = ["book", "paper", "dataset", "talk"].map((filter) =>
     filteredActivities(activities, filter),
   );
   assert.equal(
@@ -49,7 +48,7 @@ test("dates never claim more precision than the editor gave", () => {
 test("legacy filter hashes still select a filter", () => {
   assert.deepEqual(
     filterOptions.map((option) => filterForHash(option.hash)),
-    ["all", "book", "paper", "talk"],
+    ["all", "book", "paper", "dataset", "talk"],
   );
   assert.equal(filterForHash("activities"), undefined);
 });
@@ -59,12 +58,7 @@ test("every activity offers a working link and English copy", () => {
     const links = activityLinks(item);
     assert.ok(links.length > 0, item.id);
     for (const link of links)
-      assert.ok(
-        link.internal
-          ? link.href.startsWith("/talks/")
-          : link.href.startsWith("https://"),
-        `${item.id}: ${link.href}`,
-      );
+      assert.ok(link.href.startsWith("https://"), `${item.id}: ${link.href}`);
     const primary = primaryLink(item);
     if (primary)
       assert.ok(
@@ -75,24 +69,16 @@ test("every activity offers a working link and English copy", () => {
   }
 });
 
-test("talks with a deck link to their own page on this site", () => {
-  const talks = activities.filter((item) => item.deck);
-  assert.ok(talks.length > 0);
-  const slugs = talks.map((item) => item.deck.slug);
-  assert.equal(new Set(slugs).size, slugs.length, "deck slugs are unique");
-  for (const talk of talks) {
-    const { slug, repo, ref } = talk.deck;
-    assert.match(slug, /^[a-z0-9][a-z0-9-]*$/, slug);
-    assert.match(repo, /^[\w.-]+\/[\w.-]+$/, repo);
-    // A full commit keeps every build of the site publishing the same deck.
-    assert.match(ref, /^[0-9a-f]{40}$/, `${slug} ref`);
-    assert.equal(talk.type, "talk");
-    const slides = activityLinks(talk).find((link) => link.label === "Slides");
-    assert.deepEqual(slides, {
-      label: "Slides",
-      href: talkPath(slug),
-      internal: true,
-    });
-    assert.deepEqual(primaryLink(talk), slides);
-  }
+
+test("the dataset links to its Hugging Face card", () => {
+  const dataset = activities.find(
+    (item) => item.id === "dataset-nemotron-personas-finance-japan-2026",
+  );
+  assert.equal(dataset.type, "dataset");
+  assert.equal(formatDate(dataset), "2026.11.10");
+  assert.deepEqual(primaryLink(dataset), {
+    label: "Dataset",
+    href: "https://huggingface.co/datasets/nvidia/Nemotron-Personas-Finance-Japan",
+  });
+  assert.equal(filterForHash("datasets"), "dataset");
 });

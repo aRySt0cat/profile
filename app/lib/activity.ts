@@ -10,6 +10,7 @@ export const filterOptions = [
   { value: "all", hash: "all", ja: "すべて", en: "All" },
   { value: "book", hash: "books", ja: "書籍", en: "Books" },
   { value: "paper", hash: "papers", ja: "論文", en: "Papers" },
+  { value: "dataset", hash: "datasets", ja: "データセット", en: "Datasets" },
   { value: "talk", hash: "talks", ja: "登壇", en: "Talks" },
 ] as const satisfies readonly ({
   value: ActivityFilter;
@@ -19,6 +20,7 @@ export const filterOptions = [
 export const categoryLabels: Record<ActivityType, Record<Language, string>> = {
   book: { ja: "書籍", en: "Book" },
   paper: { ja: "論文", en: "Paper" },
+  dataset: { ja: "データセット", en: "Dataset" },
   talk: { ja: "登壇", en: "Talk" },
 };
 
@@ -55,36 +57,22 @@ export function formatDate(activity: Activity) {
 export const activityYear = (activity: Activity) =>
   activity.sort_date.slice(0, 4);
 
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-
-/** The page on this site that presents a talk's deck. */
-export const talkPath = (slug: string) => `${basePath}/talks/${slug}/`;
-
-/** The built deck itself, for opening it on its own. */
-export const deckPath = (slug: string, page = 1) =>
-  `${basePath}/slides/${slug}/index.html#/${page}`;
-
-export type ActivityLink = {
-  label: string;
-  href: string;
-  /** Links on this site open in place; everything else opens a new tab. */
-  internal: boolean;
-};
+export type ActivityLink = { label: string; href: string };
 
 export function activityLinks(activity: Activity): ActivityLink[] {
-  const deck = activity.deck && talkPath(activity.deck.slug);
   return [
     ["Amazon", activity.amazon_url],
     ["Publisher", activity.publisher_url],
     ["News", activity.announcement_url],
     ["Paper", activity.paper_url],
     ["DOI", activity.doi && `https://doi.org/${activity.doi}`],
-    ["Slides", deck ?? activity.slides_url],
+    ["Dataset", activity.dataset_url],
+    ["Slides", activity.slides_url],
     ["Event", activity.event_url],
     ["Video", activity.video_url],
   ]
     .filter((link): link is [string, string] => Boolean(link[1]))
-    .map(([label, href]) => ({ label, href, internal: href === deck }));
+    .map(([label, href]) => ({ label, href }));
 }
 
 /** The link a reader most likely wants when they choose the title itself. */
@@ -93,6 +81,7 @@ export function primaryLink(activity: Activity): ActivityLink | undefined {
   const preferred = {
     book: ["Publisher", "Amazon"],
     paper: ["Paper"],
+    dataset: ["Dataset"],
     talk: ["Slides", "Event", "Video"],
   }[activity.type];
   for (const label of preferred) {

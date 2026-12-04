@@ -37,6 +37,8 @@ test("server-renders the complete profile", async () => {
   assert.match(html, /作ってわかる大規模言語モデルの仕組み/);
   assert.match(html, /Non-Monotonicity and Catastrophic Risk/);
   assert.match(html, /AIエージェントは何に使うべきか/);
+  assert.match(html, /Nemotron-Personas-Finance-Japan/);
+  assert.doesNotMatch(html, /\/talks\//, "no links to removed talk pages");
   assert.match(html, /LANGUAGE/);
   assert.match(html, />JA</);
   assert.match(html, />EN</);
@@ -66,7 +68,7 @@ test("server-renders the complete profile", async () => {
     (works.match(/class="work work-/g) ?? []).length,
     activityIds.length,
   );
-  for (const label of ["すべて", "書籍", "論文", "登壇"])
+  for (const label of ["すべて", "書籍", "論文", "データセット", "登壇"])
     assert.match(works, new RegExp(`aria-pressed="(true|false)"[^>]*>${label}`));
 
   const schools = html.match(
@@ -83,18 +85,55 @@ test("server-renders the complete profile", async () => {
   assert.doesNotMatch(html, /sculpture|open-book/);
 });
 
-test("renders a page for each talk with slides", async () => {
-  const response = await render("/talks/ml15min-116");
-  assert.equal(response.status, 200);
-  const html = await response.text();
-  assert.match(html, /<title>人生の操作権限をAIに渡してみた \| 下垣内 隆太<\/title>/);
-  assert.match(html, /<h1 class="talk-title">人生の操作権限をAIに渡してみた<\/h1>/);
-  assert.match(html, /class="talk-stage"/);
-  assert.match(html, /href="\/#talk-ml15min-116-2026"/);
-  assert.match(html, /machine-learning15minutes\.connpass\.com\/event\/403438/);
+const preferenceFacts = [
+  ["food.avoid", "きのこ類", "Mushrooms"],
+  ["food.avoid", "なす", "Eggplant"],
+  ["food.avoid", "貝類（ホタテを含む貝全般）", "scallops"],
+  ["food.avoid", "噛み切れない白身魚の刺身（タイなど）", "sea bream"],
+  ["food.avoid", "火の通った卵黄", "Cooked egg yolk"],
+  ["food.avoid", "生の卵白", "Raw egg white"],
+  ["food.avoid", "タコ", "Octopus"],
+  ["food.avoid.reason", "苦手な理由は味ではなく食感である", "texture, not taste"],
+  ["food.like", "マグロの赤身の刺身", "Lean tuna"],
+  ["food.like", "薄切りの牛タン", "beef tongue"],
+  ["food.like", "薄切りの豚タン（トンタン）", "pork tongue"],
+  ["drinks.alcohol", "お酒は一切飲まない", "alcohol at all"],
+  ["drinks.alcohol", "飲み物はノンアルコールのみを用意してほしい", "non-alcoholic drinks only"],
+  ["environment.prefer", "静かな場所が好き", "quiet places"],
+  ["environment.avoid", "混雑した場所が苦手", "crowded places"],
+  ["environment.avoid", "騒がしい場所が苦手", "noisy places"],
+  ["environment.avoid", "BGMの大きな店は避けてほしい", "loud background music"],
+];
 
-  const profile = await (await render()).text();
-  assert.match(profile, /href="\/talks\/ml15min-116\/"/);
+test("states every preference in Japanese and English, readable without scripts", async () => {
+  const html = await (await render()).text();
+  const section = html.match(
+    /<section[^>]*id="preferences"[\s\S]*<\/section>/,
+  )?.[0];
+  assert.ok(section, "Preferences has its own section");
+  for (const [, ja, en] of preferenceFacts) {
+    assert.ok(section.includes(`<span class="pref-ja" lang="ja">${ja}</span>`), ja);
+    assert.ok(section.includes(en), en);
+  }
+  assert.match(section, /例外：卵かけご飯は食べられる/);
+  assert.doesNotMatch(section, /data-year=/, "stays off the year rail");
+
+  const jsonLd = section.match(
+    /<script type="application\/ld\+json" id="preferences-jsonld">([\s\S]*?)<\/script>/,
+  )?.[1];
+  assert.ok(jsonLd, "embeds preferences as JSON-LD");
+  const data = JSON.parse(jsonLd);
+  assert.equal(data["@id"], "https://aryst0cat.github.io/profile/#person");
+  const properties = data.additionalProperty.map((property) => ({
+    id: property.propertyID,
+    ja: property.value.find((value) => value["@language"] === "ja")["@value"],
+    en: property.value.find((value) => value["@language"] === "en")["@value"],
+  }));
+  for (const [id, ja, en] of preferenceFacts)
+    assert.ok(
+      properties.some((p) => p.id === id && p.ja === ja && p.en.includes(en)),
+      `JSON-LD ${id}: ${ja}`,
+    );
 });
 
 test("keeps activity content data-driven", async () => {
