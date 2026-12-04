@@ -83,6 +83,57 @@ test("server-renders the complete profile", async () => {
   assert.doesNotMatch(html, /sculpture|open-book/);
 });
 
+const preferenceFacts = [
+  ["food.avoid", "きのこ類", "Mushrooms"],
+  ["food.avoid", "なす", "Eggplant"],
+  ["food.avoid", "貝類（ホタテを含む貝全般）", "scallops"],
+  ["food.avoid", "噛み切れない白身魚の刺身（タイなど）", "sea bream"],
+  ["food.avoid", "火の通った卵黄", "Cooked egg yolk"],
+  ["food.avoid", "生の卵白", "Raw egg white"],
+  ["food.avoid", "タコ", "Octopus"],
+  ["food.avoid.reason", "苦手な理由は味ではなく食感である", "texture, not taste"],
+  ["food.like", "マグロの赤身の刺身", "Lean tuna"],
+  ["food.like", "薄切りの牛タン", "beef tongue"],
+  ["food.like", "薄切りの豚タン（トンタン）", "pork tongue"],
+  ["drinks.alcohol", "お酒は一切飲まない", "alcohol at all"],
+  ["drinks.alcohol", "飲み物はノンアルコールのみを用意してほしい", "non-alcoholic drinks only"],
+  ["environment.prefer", "静かな場所が好き", "quiet places"],
+  ["environment.avoid", "混雑した場所が苦手", "crowded places"],
+  ["environment.avoid", "騒がしい場所が苦手", "noisy places"],
+  ["environment.avoid", "BGMの大きな店は避けてほしい", "loud background music"],
+];
+
+test("states every preference in Japanese and English, readable without scripts", async () => {
+  const html = await (await render()).text();
+  const section = html.match(
+    /<section[^>]*id="preferences"[\s\S]*<\/section>/,
+  )?.[0];
+  assert.ok(section, "Preferences has its own section");
+  for (const [, ja, en] of preferenceFacts) {
+    assert.ok(section.includes(`<span class="pref-ja" lang="ja">${ja}</span>`), ja);
+    assert.ok(section.includes(en), en);
+  }
+  assert.match(section, /例外：卵かけご飯は食べられる/);
+  assert.doesNotMatch(section, /data-year=/, "stays off the year rail");
+
+  const jsonLd = section.match(
+    /<script type="application\/ld\+json" id="preferences-jsonld">([\s\S]*?)<\/script>/,
+  )?.[1];
+  assert.ok(jsonLd, "embeds preferences as JSON-LD");
+  const data = JSON.parse(jsonLd);
+  assert.equal(data["@id"], "https://aryst0cat.github.io/profile/#person");
+  const properties = data.additionalProperty.map((property) => ({
+    id: property.propertyID,
+    ja: property.value.find((value) => value["@language"] === "ja")["@value"],
+    en: property.value.find((value) => value["@language"] === "en")["@value"],
+  }));
+  for (const [id, ja, en] of preferenceFacts)
+    assert.ok(
+      properties.some((p) => p.id === id && p.ja === ja && p.en.includes(en)),
+      `JSON-LD ${id}: ${ja}`,
+    );
+});
+
 test("renders a page for each talk with slides", async () => {
   const response = await render("/talks/ml15min-116");
   assert.equal(response.status, 200);

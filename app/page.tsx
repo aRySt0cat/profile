@@ -6,6 +6,7 @@ import { Bookmark } from "./components/Bookmark";
 import { EducationSection } from "./components/EducationSection";
 import { Hero } from "./components/Hero";
 import { MotionDirector } from "./components/MotionDirector";
+import { PreferencesSection } from "./components/PreferencesSection";
 import { SiteFooter } from "./components/SiteFooter";
 import { SiteHeader } from "./components/SiteHeader";
 import { useLanguage } from "./lib/language";
@@ -27,6 +28,7 @@ export default function Home() {
         <Hero language={language} />
         <ActivitySection language={language} />
         <EducationSection language={language} />
+        <PreferencesSection />
       </main>
       <SiteFooter language={language} />
       <MotionDirector />

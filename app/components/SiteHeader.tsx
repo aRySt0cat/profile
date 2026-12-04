@@ -7,6 +7,7 @@ const sections = [
   { id: "profile", label: "Profile" },
   { id: "activities", label: "Activities" },
   { id: "education", label: "Education" },
+  { id: "preferences", label: "Preferences" },
 ];
 
 const copy = {

@@ -1275,6 +1275,103 @@ a:focus-visible > .arrow-back {
 }
 
 /* ------------------------------------------------------------------
+   Preferences
+   ------------------------------------------------------------------ */
+.pref-intro {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 46rem;
+  margin-bottom: clamp(2rem, 5vw, 3rem);
+  color: var(--ink-soft);
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.pref-ja,
+.pref-en {
+  display: block;
+}
+
+.pref-en {
+  color: var(--muted);
+  font-size: 0.875em;
+}
+
+.pref-category {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: 1.5rem;
+  padding-block: clamp(2rem, 5vw, 3.25rem);
+  border-top: 1px solid var(--line);
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+
+.pref-category:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.pref-category h3 {
+  grid-column: 1 / span 4;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.3vw, 2rem);
+  font-weight: 450;
+  line-height: 1.35;
+}
+
+.pref-groups {
+  grid-column: 6 / span 7;
+  display: grid;
+  gap: 2rem;
+}
+
+.pref-group h4 {
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.pref-group ul {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.pref-group li {
+  position: relative;
+  padding-left: 1.25rem;
+  line-height: 1.65;
+}
+
+.pref-group li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.8em;
+  width: 0.6rem;
+  height: 1px;
+  background: var(--ink);
+}
+
+.pref-exception {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--accent);
+  font-size: 0.875rem;
+}
+
+.pref-exception > span {
+  display: block;
+}
+
+@media (max-width: 960px) {
+  .pref-category h3,
+  .pref-groups {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ------------------------------------------------------------------
    Footer
    ------------------------------------------------------------------ */
 .site-footer {

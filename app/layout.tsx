@@ -4,6 +4,7 @@ import "./globals.css";
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
+  "@id": "https://aryst0cat.github.io/profile/#person",
   name: "下垣内 隆太",
   alternateName: "Ryuta Shimogauchi",
   jobTitle: "取締役CAIO",
