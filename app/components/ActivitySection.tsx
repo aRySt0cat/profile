@@ -18,7 +18,6 @@ import {
   localized,
   primaryLink,
   type ActivityFilter,
-  type ActivityLink,
 } from "../lib/activity";
 import { prefersReducedMotion } from "../lib/motion";
 import { transition } from "../lib/transition";
@@ -28,7 +27,7 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const copy = {
   ja: {
     kicker: "活動",
-    note: "出版・研究・登壇を新しい順に掲載",
+    note: "出版・研究・データセット・登壇を新しい順に掲載",
     filterLabel: "活動種別で絞り込む",
     count: (count: number) => `${count}件`,
     publisher: "出版社",
@@ -37,7 +36,7 @@ const copy = {
   },
   en: {
     kicker: null,
-    note: "Books, papers, and talks in reverse chronological order",
+    note: "Books, papers, datasets, and talks in reverse chronological order",
     filterLabel: "Filter activities by type",
     count: (count: number) => `${count} ${count === 1 ? "item" : "items"}`,
     publisher: "Publisher",
@@ -46,9 +45,7 @@ const copy = {
   },
 };
 
-/** Pages on this site open in place; other sites open in a new tab. */
-const linkTarget = (link: ActivityLink) =>
-  link.internal ? {} : { target: "_blank", rel: "noreferrer noopener" };
+const external = { target: "_blank", rel: "noreferrer noopener" };
 
 function isSelf(name: string) {
   return name === "下垣内 隆太" || name === "Ryuta Shimogauchi";
@@ -128,10 +125,10 @@ function Work({
       <div className="work-body">
         <h3 className="work-title">
           {primary ? (
-            <a href={primary.href} {...linkTarget(primary)}>
+            <a href={primary.href} {...external}>
               {title}
               <span className="arrow" aria-hidden="true">
-                {primary.internal ? "→" : "↗"}
+                ↗
               </span>
             </a>
           ) : (
@@ -152,11 +149,12 @@ function Work({
             ))}
           </p>
         )}
-        {activity.type === "paper" && venue && (
+        {(activity.type === "paper" || activity.type === "dataset") && venue && (
           <p className="work-venue">
             {venue}
             {activity.pages ? `, pp. ${activity.pages}` : ""}
-            {activity.year ? `, ${activity.year}` : ""}.
+            {activity.year ? `, ${activity.year}` : ""}
+            {activity.type === "paper" && "."}
           </p>
         )}
         {activity.type === "book" && (
@@ -178,12 +176,11 @@ function Work({
                 <a
                   className="quiet-link"
                   href={link.href}
-                  data-internal={link.internal ? "" : undefined}
-                  {...linkTarget(link)}
+                  {...external}
                 >
                   <span>{link.label}</span>
                   <span className="arrow" aria-hidden="true">
-                    {link.internal ? "→" : "↗"}
+                    ↗
                   </span>
                 </a>
               </li>

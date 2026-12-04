@@ -37,6 +37,8 @@ test("server-renders the complete profile", async () => {
   assert.match(html, /作ってわかる大規模言語モデルの仕組み/);
   assert.match(html, /Non-Monotonicity and Catastrophic Risk/);
   assert.match(html, /AIエージェントは何に使うべきか/);
+  assert.match(html, /Nemotron-Personas-Finance-Japan/);
+  assert.doesNotMatch(html, /\/talks\//, "no links to removed talk pages");
   assert.match(html, /LANGUAGE/);
   assert.match(html, />JA</);
   assert.match(html, />EN</);
@@ -66,7 +68,7 @@ test("server-renders the complete profile", async () => {
     (works.match(/class="work work-/g) ?? []).length,
     activityIds.length,
   );
-  for (const label of ["すべて", "書籍", "論文", "登壇"])
+  for (const label of ["すべて", "書籍", "論文", "データセット", "登壇"])
     assert.match(works, new RegExp(`aria-pressed="(true|false)"[^>]*>${label}`));
 
   const schools = html.match(
@@ -132,20 +134,6 @@ test("states every preference in Japanese and English, readable without scripts"
       properties.some((p) => p.id === id && p.ja === ja && p.en.includes(en)),
       `JSON-LD ${id}: ${ja}`,
     );
-});
-
-test("renders a page for each talk with slides", async () => {
-  const response = await render("/talks/ml15min-116");
-  assert.equal(response.status, 200);
-  const html = await response.text();
-  assert.match(html, /<title>人生の操作権限をAIに渡してみた \| 下垣内 隆太<\/title>/);
-  assert.match(html, /<h1 class="talk-title">人生の操作権限をAIに渡してみた<\/h1>/);
-  assert.match(html, /class="talk-stage"/);
-  assert.match(html, /href="\/#talk-ml15min-116-2026"/);
-  assert.match(html, /machine-learning15minutes\.connpass\.com\/event\/403438/);
-
-  const profile = await (await render()).text();
-  assert.match(profile, /href="\/talks\/ml15min-116\/"/);
 });
 
 test("keeps activity content data-driven", async () => {

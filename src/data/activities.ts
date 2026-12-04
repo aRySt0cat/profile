@@ -1,23 +1,5 @@
-export type ActivityType = "book" | "paper" | "talk";
+export type ActivityType = "book" | "paper" | "dataset" | "talk";
 export type Language = "ja" | "en";
-
-/**
- * A Slidev deck published with a talk. `npm run slides` builds it from
- * `repo` at `ref` into /slides/<slug>/, and the talk page /talks/<slug>/
- * presents it.
- */
-export type Deck = {
-  /** URL segment for /talks/<slug>/ and /slides/<slug>/. */
-  slug: string;
-  /** GitHub repository, as "owner/name". */
-  repo: string;
-  /** Full commit SHA to publish; update it to publish a revised deck. */
-  ref: string;
-  /** Slidev entry file, relative to the repository root. */
-  entry?: string;
-  /** Publish speaker notes too. Off by default. */
-  notes?: boolean;
-};
 
 export type Activity = {
   id: string;
@@ -44,15 +26,43 @@ export type Activity = {
   pages?: string;
   paper_url?: string;
   doi?: string;
+  dataset_url?: string;
   event?: string;
   event_en?: string;
   slides_url?: string;
   event_url?: string;
   video_url?: string;
-  deck?: Deck;
 };
 
 const activityData: Activity[] = [
+  {
+    id: "dataset-nemotron-personas-finance-japan-2026",
+    type: "dataset",
+    sort_date: "2026-11-10",
+    display_date: "2026年11月10日",
+    display_date_en: "November 10, 2026",
+    title: "Nemotron-Personas-Finance-Japan",
+    subtitle: "現実世界の分布に基づく、金融領域向けの日本の合成ペルソナ",
+    subtitle_en:
+      "Synthetic Personas Aligned to Real-World Distributions for Japan, Built for Finance",
+    authors: [
+      "Ryuta Shimogauchi",
+      "Takayoshi Yamashita",
+      "Fubuki Sawa",
+      "Yasunori Ozaki",
+      "Atsunori Fujita",
+      "Vincent Gong",
+      "Masaya Ogushi",
+      "Kotaro Yamamoto",
+      "Yoshi Suhara",
+      "Will Jennings",
+      "Yev Meyer",
+    ],
+    venue: "Hugging Face（Elith・NVIDIA）",
+    venue_en: "Hugging Face (Elith & NVIDIA)",
+    dataset_url:
+      "https://huggingface.co/datasets/nvidia/Nemotron-Personas-Finance-Japan",
+  },
   {
     id: "talk-wandb-cost-optimization-2026",
     type: "talk",
@@ -66,12 +76,6 @@ const activityData: Activity[] = [
     event: "AI Agent / Coding Agentのコスト最適化手法キャッチアップ",
     event_en: "Catching Up on Cost-Optimization Techniques for AI Agents and Coding Agents",
     event_url: "https://wandb.connpass.com/event/404454/",
-    deck: {
-      slug: "wandb-cost-optimization",
-      repo: "aRySt0cat/wandb-slide-20260930",
-      ref: "7182eea1176446f265eb08b2912650e0a64eb1e5",
-      entry: "talk.md",
-    },
   },
   {
     id: "talk-ml15min-116-2026",
@@ -86,11 +90,6 @@ const activityData: Activity[] = [
     event: "第116回 Machine Learning 15minutes! Hybrid",
     event_en: "Machine Learning 15minutes! Hybrid #116",
     event_url: "https://machine-learning15minutes.connpass.com/event/403438/",
-    deck: {
-      slug: "ml15min-116",
-      repo: "aRySt0cat/ml-15-min-slide-20260926",
-      ref: "4a4888b24f9c7d5b9595267daf8805b9522577c0",
-    },
   },
   {
     id: "talk-ipros-ai-2026",

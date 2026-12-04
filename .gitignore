@@ -41,6 +41,3 @@ next-env.d.ts
 /outputs/
 /work/
 
-# slide decks built by `npm run slides`
-/public/slides/
-/.slides-cache/

@@ -1,8 +1,7 @@
 name: Check the Pages build
 
 # Builds the site exactly as the deploy does, without publishing it, so a
-# pull request shows whether every deck can be fetched and built before it
-# reaches main.
+# pull request shows whether the static export builds before it reaches main.
 
 on:
   pull_request:
@@ -32,5 +31,3 @@ jobs:
 
       - name: Build static site and check the export
         run: npm run test:pages
-        env:
-          SLIDES_REPO_TOKEN: ${{ secrets.SLIDES_REPO_TOKEN }}
